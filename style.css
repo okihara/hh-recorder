@@ -73,11 +73,14 @@ section h2 {
 /* フォームスタイル */
 .form-group {
     margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
 }
 
 .form-group label {
-    display: block;
-    margin-bottom: 5px;
+    flex-shrink: 0;
+    min-width: 180px;
     font-weight: 600;
     color: #555;
 }
@@ -89,7 +92,7 @@ section h2 {
 }
 
 .form-group input {
-    width: 100%;
+    flex: 1;
     padding: 10px 12px;
     border: 2px solid #e0e0e0;
     border-radius: 6px;
@@ -326,6 +329,16 @@ section h2 {
 
     section {
         padding: 15px;
+    }
+
+    .form-group label {
+        min-width: 120px;
+        font-size: 0.9rem;
+    }
+
+    .form-group input {
+        font-size: 0.9rem;
+        padding: 8px 10px;
     }
 
     .hand-info {
