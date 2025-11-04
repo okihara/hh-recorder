@@ -316,9 +316,6 @@ function initializeCardSelector() {
 
         return `
             <div class="card-row">
-                <div class="suit-label ${suitInfo.color}">
-                    <span class="suit-symbol">${suitInfo.symbol}</span>
-                </div>
                 <div class="cards-in-row">
                     ${cardsInSuit}
                 </div>
