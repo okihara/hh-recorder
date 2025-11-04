@@ -31,13 +31,9 @@ const handForm = document.getElementById('hand-form');
 const historyList = document.getElementById('history-list');
 const handCount = document.getElementById('hand-count');
 const handInput = document.getElementById('hand');
-const selectCardsBtn = document.getElementById('select-cards-btn');
 const flopCardsInput = document.getElementById('flop-cards');
-const selectFlopBtn = document.getElementById('select-flop-btn');
 const turnCardInput = document.getElementById('turn-card');
-const selectTurnBtn = document.getElementById('select-turn-btn');
 const riverCardInput = document.getElementById('river-card');
-const selectRiverBtn = document.getElementById('select-river-btn');
 const modal = document.getElementById('card-selector-modal');
 const modalTitle = document.getElementById('modal-title');
 const cardGrid = document.getElementById('card-grid');
@@ -56,20 +52,10 @@ document.addEventListener('DOMContentLoaded', () => {
     // フォーム送信イベント
     handForm.addEventListener('submit', handleFormSubmit);
 
-    // カード選択ボタン - ハンド
-    selectCardsBtn.addEventListener('click', () => openCardSelector('hand', handInput, 2));
+    // カード選択イベント - 入力欄クリック
     handInput.addEventListener('click', () => openCardSelector('hand', handInput, 2));
-
-    // カード選択ボタン - フロップ
-    selectFlopBtn.addEventListener('click', () => openCardSelector('flop', flopCardsInput, 3));
     flopCardsInput.addEventListener('click', () => openCardSelector('flop', flopCardsInput, 3));
-
-    // カード選択ボタン - ターン
-    selectTurnBtn.addEventListener('click', () => openCardSelector('turn', turnCardInput, 1));
     turnCardInput.addEventListener('click', () => openCardSelector('turn', turnCardInput, 1));
-
-    // カード選択ボタン - リバー
-    selectRiverBtn.addEventListener('click', () => openCardSelector('river', riverCardInput, 1));
     riverCardInput.addEventListener('click', () => openCardSelector('river', riverCardInput, 1));
 
     // モーダル操作
