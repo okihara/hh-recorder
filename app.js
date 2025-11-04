@@ -4,6 +4,9 @@ const STORAGE_KEY = 'poker-hand-history';
 // アプリケーション状態
 let handHistory = [];
 let selectedCards = [];
+let currentSelectionMode = null; // 'hand', 'flop', 'turn', 'river'
+let currentTargetInput = null;
+let usedCards = []; // 既に使用されているカード
 
 // トランプカードの定義
 const SUITS = {
@@ -29,7 +32,14 @@ const historyList = document.getElementById('history-list');
 const handCount = document.getElementById('hand-count');
 const handInput = document.getElementById('hand');
 const selectCardsBtn = document.getElementById('select-cards-btn');
+const flopCardsInput = document.getElementById('flop-cards');
+const selectFlopBtn = document.getElementById('select-flop-btn');
+const turnCardInput = document.getElementById('turn-card');
+const selectTurnBtn = document.getElementById('select-turn-btn');
+const riverCardInput = document.getElementById('river-card');
+const selectRiverBtn = document.getElementById('select-river-btn');
 const modal = document.getElementById('card-selector-modal');
+const modalTitle = document.getElementById('modal-title');
 const cardGrid = document.getElementById('card-grid');
 const selectionDisplay = document.getElementById('selection-display');
 const confirmBtn = document.getElementById('confirm-selection');
@@ -46,9 +56,21 @@ document.addEventListener('DOMContentLoaded', () => {
     // フォーム送信イベント
     handForm.addEventListener('submit', handleFormSubmit);
 
-    // カード選択ボタン
-    selectCardsBtn.addEventListener('click', openCardSelector);
-    handInput.addEventListener('click', openCardSelector);
+    // カード選択ボタン - ハンド
+    selectCardsBtn.addEventListener('click', () => openCardSelector('hand', handInput, 2));
+    handInput.addEventListener('click', () => openCardSelector('hand', handInput, 2));
+
+    // カード選択ボタン - フロップ
+    selectFlopBtn.addEventListener('click', () => openCardSelector('flop', flopCardsInput, 3));
+    flopCardsInput.addEventListener('click', () => openCardSelector('flop', flopCardsInput, 3));
+
+    // カード選択ボタン - ターン
+    selectTurnBtn.addEventListener('click', () => openCardSelector('turn', turnCardInput, 1));
+    turnCardInput.addEventListener('click', () => openCardSelector('turn', turnCardInput, 1));
+
+    // カード選択ボタン - リバー
+    selectRiverBtn.addEventListener('click', () => openCardSelector('river', riverCardInput, 1));
+    riverCardInput.addEventListener('click', () => openCardSelector('river', riverCardInput, 1));
 
     // モーダル操作
     confirmBtn.addEventListener('click', confirmCardSelection);
@@ -76,8 +98,11 @@ function handleFormSubmit(e) {
         stack: formData.get('stack') || '',
         hand: formData.get('hand').trim(),
         preflop: formData.get('preflop').trim(),
+        flopCards: formData.get('flopCards') || '',
         flop: formData.get('flop').trim(),
+        turnCard: formData.get('turnCard') || '',
         turn: formData.get('turn').trim(),
+        riverCard: formData.get('riverCard') || '',
         river: formData.get('river').trim()
     };
 
@@ -179,8 +204,11 @@ function createHandCard(hand, number) {
             <div class="hand-details">
                 ${createDetailItem('スタック', hand.stack)}
                 ${createDetailItem('プリフロップ', hand.preflop)}
+                ${createDetailItem('フロップカード', hand.flopCards)}
                 ${createDetailItem('フロップ', hand.flop)}
+                ${createDetailItem('ターンカード', hand.turnCard)}
                 ${createDetailItem('ターン', hand.turn)}
+                ${createDetailItem('リバーカード', hand.riverCard)}
                 ${createDetailItem('リバー', hand.river)}
             </div>
         </div>
@@ -271,6 +299,7 @@ function initializeCardSelector() {
 // カード選択をトグル
 function toggleCardSelection(cardId, cardElement) {
     const index = selectedCards.indexOf(cardId);
+    const maxCards = getMaxCardsForMode();
 
     if (index > -1) {
         // 選択解除
@@ -278,8 +307,8 @@ function toggleCardSelection(cardId, cardElement) {
         cardElement.classList.remove('selected');
     } else {
         // 新規選択
-        if (selectedCards.length >= 2) {
-            // すでに2枚選択済みの場合は何もしない
+        if (selectedCards.length >= maxCards) {
+            // すでに上限枚数選択済みの場合は何もしない
             return;
         }
         selectedCards.push(cardId);
@@ -289,6 +318,17 @@ function toggleCardSelection(cardId, cardElement) {
     updateSelectionDisplay();
     updateConfirmButton();
     updateCardStates();
+}
+
+// 選択モードに応じた最大枚数を取得
+function getMaxCardsForMode() {
+    switch (currentSelectionMode) {
+        case 'hand': return 2;
+        case 'flop': return 3;
+        case 'turn': return 1;
+        case 'river': return 1;
+        default: return 2;
+    }
 }
 
 // 選択表示を更新
@@ -302,30 +342,100 @@ function updateSelectionDisplay() {
 
 // 確定ボタンの状態を更新
 function updateConfirmButton() {
-    confirmBtn.disabled = selectedCards.length !== 2;
+    const maxCards = getMaxCardsForMode();
+    confirmBtn.disabled = selectedCards.length !== maxCards;
 }
 
 // カードの有効/無効状態を更新
 function updateCardStates() {
-    if (selectedCards.length >= 2) {
-        // 2枚選択済みの場合、未選択のカードを無効化
+    const maxCards = getMaxCardsForMode();
+
+    if (selectedCards.length >= maxCards) {
+        // 上限枚数選択済みの場合、未選択のカードを無効化
         document.querySelectorAll('.playing-card').forEach(card => {
+            const cardId = card.dataset.card;
             if (!card.classList.contains('selected')) {
                 card.classList.add('disabled');
             }
         });
     } else {
-        // 2枚未満の場合、すべて有効化
+        // 上限未満の場合、使用済みカード以外を有効化
         document.querySelectorAll('.playing-card').forEach(card => {
-            card.classList.remove('disabled');
+            const cardId = card.dataset.card;
+            if (usedCards.includes(cardId) && !selectedCards.includes(cardId)) {
+                card.classList.add('disabled');
+            } else {
+                card.classList.remove('disabled');
+            }
         });
     }
 }
 
 // モーダルを開く
-function openCardSelector() {
+function openCardSelector(mode, targetInput, maxCards) {
+    currentSelectionMode = mode;
+    currentTargetInput = targetInput;
+
+    // 既に使用されているカードのリストを更新
+    updateUsedCards();
+
+    // モーダルタイトルを更新
+    const titles = {
+        'hand': 'ハンドを選択（2枚）',
+        'flop': 'フロップを選択（3枚）',
+        'turn': 'ターンを選択（1枚）',
+        'river': 'リバーを選択（1枚）'
+    };
+    modalTitle.textContent = titles[mode] || 'カードを選択';
+
+    // 既存の選択を復元（編集時）
+    const existingValue = targetInput.value;
+    if (existingValue) {
+        selectedCards = existingValue.match(/.{2}/g) || [];
+    }
+
+    // モーダルを表示
     modal.classList.add('show');
-    document.body.style.overflow = 'hidden'; // スクロール無効化
+    document.body.style.overflow = 'hidden';
+
+    // カード状態を更新
+    updateCardStates();
+    updateSelectionDisplay();
+    updateConfirmButton();
+
+    // 選択済みカードを視覚的に表示
+    document.querySelectorAll('.playing-card').forEach(card => {
+        if (selectedCards.includes(card.dataset.card)) {
+            card.classList.add('selected');
+        }
+    });
+}
+
+// 使用済みカードのリストを更新
+function updateUsedCards() {
+    usedCards = [];
+
+    // ハンド
+    if (handInput.value && currentSelectionMode !== 'hand') {
+        const handCards = handInput.value.match(/.{2}/g) || [];
+        usedCards.push(...handCards);
+    }
+
+    // フロップ
+    if (flopCardsInput.value && currentSelectionMode !== 'flop') {
+        const flopCards = flopCardsInput.value.match(/.{2}/g) || [];
+        usedCards.push(...flopCards);
+    }
+
+    // ターン
+    if (turnCardInput.value && currentSelectionMode !== 'turn') {
+        usedCards.push(turnCardInput.value);
+    }
+
+    // リバー
+    if (riverCardInput.value && currentSelectionMode !== 'river') {
+        usedCards.push(riverCardInput.value);
+    }
 }
 
 // モーダルを閉じる
@@ -349,12 +459,15 @@ function clearCardSelection() {
 
 // カード選択を確定
 function confirmCardSelection() {
-    if (selectedCards.length !== 2) {
+    const maxCards = getMaxCardsForMode();
+    if (selectedCards.length !== maxCards) {
         return;
     }
 
-    // ハンド入力欄に設定
-    handInput.value = selectedCards.join('');
+    // 対象の入力欄に設定
+    if (currentTargetInput) {
+        currentTargetInput.value = selectedCards.join('');
+    }
 
     // モーダルを閉じる
     modal.classList.remove('show');
@@ -362,4 +475,8 @@ function confirmCardSelection() {
 
     // 選択をリセット
     clearCardSelection();
+
+    // 状態をクリア
+    currentSelectionMode = null;
+    currentTargetInput = null;
 }

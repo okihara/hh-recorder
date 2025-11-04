@@ -37,13 +37,37 @@
                     </div>
 
                     <div class="form-group">
+                        <label for="flop-cards">フロップ（3枚）:</label>
+                        <div class="hand-input-wrapper">
+                            <input type="text" id="flop-cards" name="flopCards" placeholder="カードを選択してください" readonly>
+                            <button type="button" id="select-flop-btn" class="btn-select-cards">カードを選ぶ</button>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
                         <label for="flop">フロップのアクション:</label>
                         <input type="text" id="flop" name="flop" placeholder="例: check, bet, fold">
                     </div>
 
                     <div class="form-group">
+                        <label for="turn-card">ターン（1枚）:</label>
+                        <div class="hand-input-wrapper">
+                            <input type="text" id="turn-card" name="turnCard" placeholder="カードを選択してください" readonly>
+                            <button type="button" id="select-turn-btn" class="btn-select-cards">カードを選ぶ</button>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
                         <label for="turn">ターンのアクション:</label>
                         <input type="text" id="turn" name="turn" placeholder="例: check, check">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="river-card">リバー（1枚）:</label>
+                        <div class="hand-input-wrapper">
+                            <input type="text" id="river-card" name="riverCard" placeholder="カードを選択してください" readonly>
+                            <button type="button" id="select-river-btn" class="btn-select-cards">カードを選ぶ</button>
+                        </div>
                     </div>
 
                     <div class="form-group">
@@ -72,7 +96,7 @@
     <div id="card-selector-modal" class="modal">
         <div class="modal-content">
             <div class="modal-header">
-                <h3>ハンドを選択（2枚）</h3>
+                <h3 id="modal-title">カードを選択</h3>
                 <button class="modal-close" id="close-modal">&times;</button>
             </div>
             <div class="modal-body">
