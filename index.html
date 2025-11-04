@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ポーカーハンドログ</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>ポーカーハンドログ記録</h1>
+        </header>
+
+        <main>
+            <!-- ハンド入力セクション -->
+            <section class="input-section">
+                <h2>新規ハンド入力</h2>
+                <form id="hand-form">
+                    <div class="form-group">
+                        <label for="stack">スタック:</label>
+                        <input type="number" id="stack" name="stack" step="0.01" placeholder="例: 1000">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="hand">ハンド: <span class="required">*必須</span></label>
+                        <div class="hand-input-wrapper">
+                            <input type="text" id="hand" name="hand" required placeholder="カードを選択してください" readonly>
+                            <button type="button" id="select-cards-btn" class="btn-select-cards">カードを選ぶ</button>
+                        </div>
+                        <div id="selected-cards-display" class="selected-cards-display"></div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="preflop">プリフロップのアクション:</label>
+                        <input type="text" id="preflop" name="preflop" placeholder="例: UTG raise, call">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="flop">フロップのアクション:</label>
+                        <input type="text" id="flop" name="flop" placeholder="例: check, bet, fold">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="turn">ターンのアクション:</label>
+                        <input type="text" id="turn" name="turn" placeholder="例: check, check">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="river">リバーのアクション:</label>
+                        <input type="text" id="river" name="river" placeholder="例: bet, call">
+                    </div>
+
+                    <button type="submit" class="btn-primary">次のハンドへ</button>
+                </form>
+            </section>
+
+            <!-- 履歴表示セクション -->
+            <section class="history-section">
+                <div class="history-header">
+                    <h2>ハンド履歴</h2>
+                    <span id="hand-count" class="hand-count">0件</span>
+                </div>
+                <div id="history-list" class="history-list">
+                    <p class="no-data">まだハンドが記録されていません</p>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- カード選択ダイアログ -->
+    <div id="card-selector-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>ハンドを選択（2枚）</h3>
+                <button class="modal-close" id="close-modal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="selected-info">
+                    <span>選択中: <span id="selection-display">なし</span></span>
+                    <button type="button" id="clear-selection" class="btn-clear">クリア</button>
+                </div>
+                <div id="card-grid" class="card-grid"></div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" id="cancel-selection" class="btn-secondary">キャンセル</button>
+                <button type="button" id="confirm-selection" class="btn-primary" disabled>確定</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
