@@ -45,10 +45,29 @@ section {
     box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
 }
 
+.section-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+}
+
+.section-header h2 {
+    color: #667eea;
+    font-size: 1.5rem;
+    margin: 0;
+}
+
 section h2 {
     color: #667eea;
     margin-bottom: 20px;
     font-size: 1.5rem;
+}
+
+.btn-submit {
+    width: auto;
+    padding: 10px 20px;
+    font-size: 1rem;
 }
 
 /* フォームスタイル */
@@ -232,6 +251,39 @@ section h2 {
     font-style: italic;
 }
 
+/* カード表示 */
+.card-display {
+    display: inline-block;
+    padding: 4px 8px;
+    background: white;
+    border: 2px solid #ddd;
+    border-radius: 6px;
+    font-weight: 700;
+    font-size: 1rem;
+    margin-right: 4px;
+    white-space: nowrap;
+}
+
+.card-display.red {
+    color: #e74c3c;
+    border-color: #e74c3c;
+}
+
+.card-display.blue {
+    color: #3498db;
+    border-color: #3498db;
+}
+
+.card-display.green {
+    color: #27ae60;
+    border-color: #27ae60;
+}
+
+.card-display.black {
+    color: #333;
+    border-color: #333;
+}
+
 /* レスポンシブ対応 */
 @media (max-width: 768px) {
     header h1 {
@@ -240,6 +292,16 @@ section h2 {
 
     section {
         padding: 20px;
+    }
+
+    .section-header {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 15px;
+    }
+
+    .btn-submit {
+        width: 100%;
     }
 
     .hand-card-header {
@@ -456,6 +518,14 @@ section h2 {
     color: #e74c3c;
 }
 
+.suit-label.blue {
+    color: #3498db;
+}
+
+.suit-label.green {
+    color: #27ae60;
+}
+
 .suit-label.black {
     color: #333;
 }
@@ -507,6 +577,26 @@ section h2 {
 .playing-card.selected.red {
     background: #e74c3c;
     border-color: #e74c3c;
+    color: white;
+}
+
+.playing-card.blue {
+    color: #3498db;
+}
+
+.playing-card.selected.blue {
+    background: #3498db;
+    border-color: #3498db;
+    color: white;
+}
+
+.playing-card.green {
+    color: #27ae60;
+}
+
+.playing-card.selected.green {
+    background: #27ae60;
+    border-color: #27ae60;
     color: white;
 }
 

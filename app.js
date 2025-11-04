@@ -11,8 +11,8 @@ let usedCards = []; // 既に使用されているカード
 // トランプカードの定義
 const SUITS = {
     'h': { name: 'Hearts', symbol: '♥', color: 'red' },
-    'd': { name: 'Diamonds', symbol: '♦', color: 'red' },
-    'c': { name: 'Clubs', symbol: '♣', color: 'black' },
+    'd': { name: 'Diamonds', symbol: '♦', color: 'blue' },
+    'c': { name: 'Clubs', symbol: '♣', color: 'green' },
     's': { name: 'Spades', symbol: '♠', color: 'black' }
 };
 
@@ -209,7 +209,7 @@ function createHandCard(hand, number) {
             <div class="hand-card-header">
                 <div class="hand-info">
                     <span class="hand-number">#${number}</span>
-                    <span class="hand-value">${escapeHtml(hand.hand)}</span>
+                    <span class="hand-value">${formatCards(hand.hand)}</span>
                     <span class="hand-timestamp">${timestamp}</span>
                 </div>
                 <button class="btn-delete" data-id="${hand.id}">削除</button>
@@ -217,11 +217,11 @@ function createHandCard(hand, number) {
             <div class="hand-details">
                 ${createDetailItem('スタック', hand.stack)}
                 ${createDetailItem('プリフロップ', hand.preflop)}
-                ${createDetailItem('フロップカード', hand.flopCards)}
+                ${createDetailItem('フロップカード', hand.flopCards, true)}
                 ${createDetailItem('フロップ', hand.flop)}
-                ${createDetailItem('ターンカード', hand.turnCard)}
+                ${createDetailItem('ターンカード', hand.turnCard, true)}
                 ${createDetailItem('ターン', hand.turn)}
-                ${createDetailItem('リバーカード', hand.riverCard)}
+                ${createDetailItem('リバーカード', hand.riverCard, true)}
                 ${createDetailItem('リバー', hand.river)}
             </div>
         </div>
@@ -229,9 +229,18 @@ function createHandCard(hand, number) {
 }
 
 // 詳細項目のHTMLを生成
-function createDetailItem(label, value) {
+function createDetailItem(label, value, isCard = false) {
     const isEmpty = !value || value.trim() === '';
-    const displayValue = isEmpty ? '-' : escapeHtml(value);
+    let displayValue;
+
+    if (isEmpty) {
+        displayValue = '-';
+    } else if (isCard) {
+        displayValue = formatCards(value);
+    } else {
+        displayValue = escapeHtml(value);
+    }
+
     const emptyClass = isEmpty ? ' empty' : '';
 
     return `
@@ -264,6 +273,26 @@ function escapeHtml(text) {
         "'": '&#039;'
     };
     return text.replace(/[&<>"']/g, m => map[m]);
+}
+
+// カード文字列をトランプ表示に変換
+function formatCards(cardString) {
+    if (!cardString || cardString.trim() === '') {
+        return '';
+    }
+
+    // 2文字ずつに分割（例: "AhKs" -> ["Ah", "Ks"]）
+    const cards = cardString.match(/.{2}/g) || [];
+
+    return cards.map(card => {
+        const rank = card[0];
+        const suit = card[1];
+        const suitInfo = SUITS[suit];
+
+        if (!suitInfo) return card;
+
+        return `<span class="card-display ${suitInfo.color}">${rank}${suitInfo.symbol}</span>`;
+    }).join(' ');
 }
 
 // ===== カード選択機能 =====

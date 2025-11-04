@@ -15,7 +15,10 @@
         <main>
             <!-- ハンド入力セクション -->
             <section class="input-section">
-                <h2>新規ハンド入力</h2>
+                <div class="section-header">
+                    <h2>新規ハンド入力</h2>
+                    <button type="submit" form="hand-form" class="btn-primary btn-submit">次のハンドへ</button>
+                </div>
                 <form id="hand-form">
                     <div class="form-group">
                         <label for="stack">スタック:</label>
@@ -61,8 +64,6 @@
                         <label for="river">アクション:</label>
                         <input type="text" id="river" name="river" placeholder="例: bet, call">
                     </div>
-
-                    <button type="submit" class="btn-primary">次のハンドへ</button>
                 </form>
             </section>
 
