@@ -34,6 +34,7 @@ const handInput = document.getElementById('hand');
 const flopCardsInput = document.getElementById('flop-cards');
 const turnCardInput = document.getElementById('turn-card');
 const riverCardInput = document.getElementById('river-card');
+const stackInput = document.getElementById('stack');
 const modal = document.getElementById('card-selector-modal');
 const modalTitle = document.getElementById('modal-title');
 const cardGrid = document.getElementById('card-grid');
@@ -42,6 +43,13 @@ const confirmBtn = document.getElementById('confirm-selection');
 const cancelBtn = document.getElementById('cancel-selection');
 const closeModalBtn = document.getElementById('close-modal');
 const clearSelectionBtn = document.getElementById('clear-selection');
+
+// テンキーダイアログの要素
+const numpadModal = document.getElementById('numpad-modal');
+const numpadValue = document.getElementById('numpad-value');
+const numpadConfirm = document.getElementById('numpad-confirm');
+const numpadClear = document.getElementById('numpad-clear');
+const closeNumpadBtn = document.getElementById('close-numpad');
 
 // 初期化
 document.addEventListener('DOMContentLoaded', () => {
@@ -58,16 +66,35 @@ document.addEventListener('DOMContentLoaded', () => {
     turnCardInput.addEventListener('click', () => openCardSelector('turn', turnCardInput, 1));
     riverCardInput.addEventListener('click', () => openCardSelector('river', riverCardInput, 1));
 
+    // スタック入力クリック - テンキーダイアログを開く
+    stackInput.addEventListener('click', openNumpad);
+
     // モーダル操作
     confirmBtn.addEventListener('click', confirmCardSelection);
     cancelBtn.addEventListener('click', closeCardSelector);
     closeModalBtn.addEventListener('click', closeCardSelector);
     clearSelectionBtn.addEventListener('click', clearCardSelection);
 
+    // テンキーダイアログ操作
+    numpadConfirm.addEventListener('click', confirmNumpad);
+    numpadClear.addEventListener('click', clearNumpad);
+    closeNumpadBtn.addEventListener('click', closeNumpad);
+
+    // テンキーボタンのイベント
+    document.querySelectorAll('.numpad-btn').forEach(btn => {
+        btn.addEventListener('click', handleNumpadClick);
+    });
+
     // モーダル背景クリックで閉じる
     modal.addEventListener('click', (e) => {
         if (e.target === modal) {
             closeCardSelector();
+        }
+    });
+
+    numpadModal.addEventListener('click', (e) => {
+        if (e.target === numpadModal) {
+            closeNumpad();
         }
     });
 });
@@ -465,4 +492,72 @@ function confirmCardSelection() {
     // 状態をクリア
     currentSelectionMode = null;
     currentTargetInput = null;
+}
+
+// ===== テンキーダイアログ機能 =====
+
+// テンキーダイアログを開く
+function openNumpad() {
+    // 既存の値を復元
+    const existingValue = stackInput.value;
+    numpadValue.value = existingValue || '0';
+
+    // モーダルを表示
+    numpadModal.classList.add('show');
+    document.body.style.overflow = 'hidden';
+}
+
+// テンキーダイアログを閉じる
+function closeNumpad() {
+    numpadModal.classList.remove('show');
+    document.body.style.overflow = '';
+}
+
+// テンキーボタンのクリック処理
+function handleNumpadClick(e) {
+    const btn = e.currentTarget;
+    const value = btn.dataset.value;
+    const action = btn.dataset.action;
+
+    let currentValue = numpadValue.value;
+
+    if (action === 'backspace') {
+        // バックスペース
+        if (currentValue.length <= 1) {
+            numpadValue.value = '0';
+        } else {
+            numpadValue.value = currentValue.slice(0, -1);
+        }
+    } else if (value) {
+        // 数字または小数点
+        if (currentValue === '0' && value !== '.') {
+            // "0"の状態で数字を押した場合は置き換え
+            numpadValue.value = value;
+        } else if (value === '.' && currentValue.includes('.')) {
+            // 既に小数点がある場合は何もしない
+            return;
+        } else {
+            // 通常の追加
+            numpadValue.value = currentValue + value;
+        }
+    }
+}
+
+// テンキーをクリア
+function clearNumpad() {
+    numpadValue.value = '0';
+}
+
+// テンキー入力を確定
+function confirmNumpad() {
+    const value = numpadValue.value;
+
+    // "0"の場合は空文字にする
+    if (value === '0') {
+        stackInput.value = '';
+    } else {
+        stackInput.value = value;
+    }
+
+    closeNumpad();
 }

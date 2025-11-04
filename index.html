@@ -19,7 +19,7 @@
                 <form id="hand-form">
                     <div class="form-group">
                         <label for="stack">スタック:</label>
-                        <input type="text" id="stack" name="stack" placeholder="例: 1000" inputmode="decimal" pattern="[0-9]*\.?[0-9]*">
+                        <input type="text" id="stack" name="stack" placeholder="例: 1000" readonly>
                     </div>
 
                     <div class="form-group">
@@ -96,6 +96,39 @@
             <div class="modal-footer">
                 <button type="button" id="cancel-selection" class="btn-secondary">キャンセル</button>
                 <button type="button" id="confirm-selection" class="btn-primary" disabled>確定</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- テンキーダイアログ -->
+    <div id="numpad-modal" class="modal">
+        <div class="modal-content numpad-modal-content">
+            <div class="modal-header">
+                <h3>スタック入力</h3>
+                <button class="modal-close" id="close-numpad">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="numpad-display">
+                    <input type="text" id="numpad-value" readonly value="0">
+                </div>
+                <div class="numpad-grid">
+                    <button type="button" class="numpad-btn" data-value="7">7</button>
+                    <button type="button" class="numpad-btn" data-value="8">8</button>
+                    <button type="button" class="numpad-btn" data-value="9">9</button>
+                    <button type="button" class="numpad-btn" data-value="4">4</button>
+                    <button type="button" class="numpad-btn" data-value="5">5</button>
+                    <button type="button" class="numpad-btn" data-value="6">6</button>
+                    <button type="button" class="numpad-btn" data-value="1">1</button>
+                    <button type="button" class="numpad-btn" data-value="2">2</button>
+                    <button type="button" class="numpad-btn" data-value="3">3</button>
+                    <button type="button" class="numpad-btn" data-value=".">.</button>
+                    <button type="button" class="numpad-btn" data-value="0">0</button>
+                    <button type="button" class="numpad-btn numpad-backspace" data-action="backspace">⌫</button>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" id="numpad-clear" class="btn-secondary">クリア</button>
+                <button type="button" id="numpad-confirm" class="btn-primary">確定</button>
             </div>
         </div>
     </div>

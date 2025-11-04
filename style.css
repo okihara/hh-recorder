@@ -570,6 +570,66 @@ section h2 {
     box-shadow: none;
 }
 
+/* テンキーダイアログ */
+.numpad-modal-content {
+    max-width: 400px;
+}
+
+.numpad-display {
+    margin-bottom: 20px;
+}
+
+.numpad-display input {
+    width: 100%;
+    padding: 15px;
+    font-size: 2rem;
+    text-align: right;
+    border: 2px solid #e0e0e0;
+    border-radius: 8px;
+    background: #f8f9fa;
+    font-weight: 600;
+    color: #333;
+}
+
+.numpad-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+}
+
+.numpad-btn {
+    padding: 20px;
+    font-size: 1.5rem;
+    font-weight: 600;
+    background: white;
+    border: 2px solid #e0e0e0;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.2s;
+    color: #333;
+}
+
+.numpad-btn:hover {
+    background: #f8f9fa;
+    border-color: #667eea;
+}
+
+.numpad-btn:active {
+    transform: scale(0.95);
+    background: #e0e0e0;
+}
+
+.numpad-backspace {
+    background: #e74c3c;
+    color: white;
+    border-color: #e74c3c;
+}
+
+.numpad-backspace:hover {
+    background: #c0392b;
+    border-color: #c0392b;
+}
+
 /* レスポンシブ - モーダル */
 @media (max-width: 768px) {
     .card-row {
